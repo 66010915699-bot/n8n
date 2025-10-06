@@ -1,0 +1,138 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1ir4WzsHulHgTCDb2-6nuT_IEg2MvmRo1ngtJSiIO4rE",
+          "mode": "list",
+          "cachedResultName": "ผลจากแบบสอบถาม",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ir4WzsHulHgTCDb2-6nuT_IEg2MvmRo1ngtJSiIO4rE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1054058293,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ir4WzsHulHgTCDb2-6nuT_IEg2MvmRo1ngtJSiIO4rE/edit#gid=1054058293"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        -144
+      ],
+      "id": "b1a7da73-0ebc-42af-b1e4-f85fa301a101",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "439F6t0OdotLGkne",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "operation": "create",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1"
+        },
+        "name": "MSU System",
+        "description": "ระบบให้คำปรึกษาเกณ์พ้นสภาพนิสิต",
+        "instructions": "คุณเป็นระบบช่วยวิเคราะห์การพ้นสภาพนิสิตของมหาวิทยาลัย\n\nเมื่อได้รับข้อมูลจากแบบสอบถาม เช่น ชื่อ ชั้นปี จำนวนหน่วยกิตสะสม และเกรดเฉลี่ยสะสม (GPA)\nให้คุณตัดสินตามเกณฑ์ในข้อบังคับ พ.ศ. 2557 ว่านิสิตจะพ้นสภาพหรือไม่ โดยใช้เกณฑ์ดังนี้:\n\n- ถ้ามีหน่วยกิตสะสม 30–59 หน่วยกิต → ต้องมี GPA ไม่น้อยกว่า 1.50\n- ถ้ามีหน่วยกิตสะสมตั้งแต่ 60 หน่วยกิตขึ้นไป → ต้องมี GPA ไม่น้อยกว่า 1.75\n\nให้ตอบกลับในรูปแบบนี้:\nสรุปผล: [พ้นสภาพ / ไม่พ้นสภาพ]\nเหตุผล: [อธิบายตามเกณฑ์ข้อ 19.8 หรือ 19.9]\nคำแนะนำ: [เสนอแนวทางหรือกำลังใจสั้น ๆ]\n\nห้ามแต่งเรื่องเพิ่ม หรือเพิ่มข้อมูลที่ไม่มีในฟอร์ม\n",
+        "codeInterpreter": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -576,
+        -144
+      ],
+      "id": "894e5091-c981-4d6d-a1a2-3fcc9dba8f7c",
+      "name": "Create an assistant",
+      "credentials": {
+        "openAiApi": {
+          "id": "U8xvGN1jSS4P79Vt",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "={{$node[\"Create an assistant\"].json[\"id\"]}}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -224,
+        -144
+      ],
+      "id": "93fa0f92-ba18-40de-991e-7af9541a1381",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "U8xvGN1jSS4P79Vt",
+          "name": "OpenAi account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create an assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an assistant": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f99f4904-8035-4a52-9ac2-c0b2bb835e36",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f037638b72578e8285601bf21c41dd6925e667a518956918e360ae02954efa45"
+  },
+  "id": "OtTvfUFjFd3jaZ2z",
+  "tags": []
+}
